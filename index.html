@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề cương Cuối kì I - Địa Lý 12 (2026 - 2027)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+        .tap-target { min-height: 44px; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h1 class="font-extrabold text-base sm:text-lg text-slate-900">Địa Lý 12 - Ôn tập Cuối kì I (2026 - 2027)</h1>
+                <p class="text-xs text-slate-500">Flashcard Luyện tập • Kiểm tra 3 phần (18 TN + 2 ĐS + 6 TLN) • Tự luận</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="practice-tab-btn" type="button" class="tap-target px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm">
+                    <i class="fa-solid fa-layer-group mr-1"></i>Luyện tập
+                </button>
+                <button id="start-exam-btn" type="button" class="tap-target px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-sm">
+                    <i class="fa-solid fa-stopwatch mr-1"></i>Kiểm tra (26 câu)
+                </button>
+                <button id="essay-tab-btn" type="button" class="tap-target px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <i class="fa-solid fa-pen-nib mr-1"></i>Tự luận
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 space-y-4">
+        <!-- Exam Result Box -->
+        <section id="exam-result-card" class="hidden bg-white border-2 border-emerald-500 rounded-2xl p-5 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Kết quả bài kiểm tra</div>
+                    <div class="text-3xl font-extrabold text-slate-900 mt-1">
+                        <span id="e-total-score">0.00</span> <span class="text-base font-semibold text-slate-500">/ 8.00 điểm (quy đổi 10: <span id="e-score-10">0.00</span>)</span>
+                    </div>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-700 space-y-1 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                    <div>Phần 1 - Trắc nghiệm (18 câu × 0,25đ): <strong id="e-mc-detail">0/18 (0.00đ)</strong></div>
+                    <div>Phần 2 - Đúng / Sai (2 câu × 1,0đ): <strong id="e-tf-detail">0.00đ</strong></div>
+                    <div>Phần 3 - Trả lời ngắn (6 câu × 0,25đ): <strong id="e-sa-detail">0/6 (0.00đ)</strong></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice Toolbar (chống null khi render) -->
+        <section id="practice-toolbar" class="bg-white border border-slate-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" data-pfilter="all" class="pfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm">Tất cả</button>
+                <button type="button" data-pfilter="mc" class="pfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900">Trắc nghiệm</button>
+                <button type="button" data-pfilter="tf" class="pfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900">Đúng / Sai</button>
+                <button type="button" data-pfilter="sa" class="pfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900">Trả lời ngắn</button>
+            </div>
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+                <span class="text-slate-600">Đã làm: <strong id="p-done">0</strong></span>
+                <button id="p-reset-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold">Làm lại</button>
+            </div>
+        </section>
+
+        <!-- Exam Toolbar (chống null khi render) -->
+        <section id="exam-toolbar" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="text-xs sm:text-sm text-amber-950 font-semibold">
+                Đã làm: <strong id="e-answered">0</strong>/26 câu • Chọn xong tự khóa không sửa
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="e-reroll-btn" type="button" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs sm:text-sm font-bold">Đề mới</button>
+                <button id="e-submit-btn" type="button" class="px-3.5 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs sm:text-sm font-extrabold">Nộp bài</button>
+            </div>
+        </section>
+
+        <!-- Flashcard Practice Container -->
+        <section id="flashcard-container" class="space-y-4"></section>
+
+        <!-- Exam 3-Part Container -->
+        <section id="questions-container" class="hidden space-y-6"></section>
+
+        <!-- Essay Section -->
+        <section id="essay-container" class="hidden space-y-4"></section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-4 mt-10 text-center text-xs text-slate-500">
+        Creative by Do Minh Trung
+    </footer>
+
+    <script>
+<!-- ... existing code ... -->
+        let activeTab = 'practice'; // 'practice' | 'exam' | 'essay'
+        let pFilter = 'all';
+        let practiceState = { mc: {}, tf: {}, sa: {} };
+        let practiceCards = [];
+        let practiceIndex = 0;
+        let practiceFlipped = false;
+        let examParts = { mc: [], tf: [], sa: [] }; // Chia riêng 3 phần để khóa không sửa từng câu
+        let examSubmitted = false;
+
+        const STORAGE_KEY = 'dia_ly_12_quiz_practice_v1';
+
+        // Ngân hàng câu hỏi Đề cương Cuối kì I - Địa Lý 12 (2026 - 2027)
+        const BANK = {
+            mc: [
+                { id: "TN01", q: "Câu 1. Nước ta không nằm ở vị trí", opts: ["A. tiếp giáp với Biển Đông.", "B. nội chí tuyến bán cầu Bắc.", "C. trong vùng có nhiều thiên tai.", "D. thuộc múi giờ số 0."], ans: "D", exp: "Việt Nam thuộc múi giờ số 7, không thuộc múi giờ số 0." },
+                { id: "TN02", q: "Câu 2. Nước ta nằm ở vị trí trung chuyển của các tuyến đường hàng hải quốc tế nên", opts: ["A. khí hậu mang tính chất nóng ẩm, mưa nhiều.", "B. tài nguyên thiên nhiên đa dạng và phong phú.", "C. tạo điều kiện củng cố giao lưu, hợp tác về văn hóa.", "D. rất thuận lợi trong việc thu hút đầu tư nước ngoài."], ans: "D", exp: "Vị trí giao lưu hàng hải quốc tế thuận lợi mở cửa, hội nhập và thu hút đầu tư nước ngoài." },
+                { id: "TN03", q: "Câu 3. Sự phân hóa thiên nhiên theo độ cao ở nước ta biểu hiện rõ qua các thành phần", opts: ["A. khí hậu, đất đai, sinh vật.", "B. sông ngòi, đất đai, khí hậu.", "C. sinh vật, đất đai, sông ngòi.", "D. khí hậu, sinh vật, sông ngòi."], ans: "A", exp: "Đai cao thể hiện rõ nhất ở khí hậu, đất đai và sinh vật." },
+                { id: "TN04", q: "Câu 4. Điểm khác biệt về khí hậu của Nam Bộ so với Duyên hải Nam Trung Bộ là", opts: ["A. mùa mưa ngắn hơn.", "B. mùa mưa sớm hơn.", "C. khí hậu cận xích đạo.", "D. nóng quanh năm."], ans: "B", exp: "Nam Bộ có mùa mưa sớm hơn (thường bắt đầu từ tháng 4-5)." },
+                { id: "TN05", q: "Câu 5. Vùng biển của nước ta", opts: ["A. có khí hậu cận nhiệt đới gió mùa.", "B. ở rìa phía đông Ấn Độ Dương.", "C. ít xảy ra các hiện tượng thiên tai.", "D. có hệ sinh thái biển phong phú."], ans: "D", exp: "Vùng biển nhiệt đới ẩm gió mùa có hệ sinh thái biển đa dạng, phong phú." },
+                { id: "TN06", q: "Câu 6. Vào mùa đông, gió mùa Đông Bắc ở miền Bắc nước ta thổi xen kẽ với", opts: ["A. gió Tây ôn đới.", "B. Tín phong bán cầu Bắc.", "C. phơn Tây Nam.", "D. Tín phong bán cầu Nam."], ans: "B", exp: "Giữa các đợt gió mùa Đông Bắc là hoạt động của Tín phong bán cầu Bắc." },
+                { id: "TN07", q: "Câu 7. Thiên nhiên nhiệt đới ẩm gió mùa ở nước ta ảnh hưởng trực tiếp và rõ rệt nhất đến hoạt động sản xuất nào sau đây?", opts: ["A. Công nghiêp.", "B. Nông nghiệp.", "C. Du lịch.", "D. Giao thông vận tải."], ans: "B", exp: "Nông nghiệp phụ thuộc trực tiếp vào nhiệt, ẩm, gió mùa và tính mùa vụ." },
+                { id: "TN08", q: "Câu 8. Phát biểu nào sau đây không đúng với khí hậu Việt Nam?", opts: ["A. Khí hậu có sự phân hoá đa dạng.", "B. Khí hậu mang tính chất nhiệt đới.", "C. Mùa đông lạnh kéo dài 2 - 3 tháng.", "D. Chịu tác động sâu sắc của gió mùa."], ans: "C", exp: "Mùa đông lạnh ở miền Bắc kéo dài khoảng 3 - 4 tháng (tùy vùng núi/đồng bằng)." },
+                { id: "TN09", q: "Câu 9. Hệ sinh thái rừng nguyên sinh đặc trưng cho khí hậu nóng ẩm của nước ta là", opts: ["A. rừng thưa cận nhiệt đới khô hạn và cây bụi gai.", "B. rừng nhiệt đới gió mùa nửa rụng lá.", "C. rừng rậm nhiệt đới ẩm lá rộng thường xanh.", "D. rừng nhiệt đới gió mùa thường xanh."], ans: "C", exp: "Rừng rậm nhiệt đới ẩm lá rộng thường xanh là hệ sinh thái đặc trưng nhất." },
+                { id: "TN10", q: "Câu 10. Thiên nhiên nước ta có sự phân hóa theo vĩ độ chủ yếu là do nguyên nhân nào sau đây?", opts: ["A. Hướng của các dãy núi, tác động của dải hội tụ nhiệt đới và các cơn bão.", "B. Ảnh hưởng của Biển Đông, gió mùa Tây Nam và tác động của dòng biển.", "C. Lãnh thổ trải dài theo chiều Bắc - Nam, tác động của gió mùa Đông Bắc.", "D. Địa hình nước ta có sự phân hóa Đông - Tây, tác động của bão và áp thấp."], ans: "C", exp: "Lãnh thổ kéo dài theo chiều Bắc - Nam kết hợp gió mùa Đông Bắc tạo phân hóa Bắc - Nam." },
+                { id: "TN11", q: "Câu 11. Vùng có mật độ dân số cao nhất nước ta là", opts: ["A. Đồng bằng sông Hồng.", "B. Đồng bằng sông Cửu Long.", "C. Duyên hải Nam Trung Bộ.", "D. Đông Nam Bộ."], ans: "A", exp: "Đồng bằng sông Hồng có mật độ dân số cao nhất cả nước." },
+                { id: "TN12", q: "Câu 12. Cơ cấu dân số theo tuổi ở nước ta có đặc điểm là", opts: ["A. từ 0 đến 14 tuổi tăng nhanh.", "B. từ 64 tuổi trở lên giảm mạnh.", "C. từ 15 đến 64 tuổi chiếm đa số.", "D. từ 0 đến 14 tuổi tỉ lệ nhỏ nhất."], ans: "C", exp: "Nhóm tuổi lao động (15 - 64 tuổi) chiếm tỉ trọng cao nhất." },
+                { id: "TN13", q: "Câu 13. Mật độ dân số nước ta:", opts: ["A. Ngày càng giảm.", "B. Ngày càng tăng.", "C. Ít biến động.", "D. Mật độ thấp."], ans: "B", exp: "Dân số tăng trong khi diện tích không đổi nên mật độ dân số ngày càng tăng." },
+                { id: "TN14", q: "Câu 14. Dân số nước ta hiện nay", opts: ["A. phân bố đồng đều giữa các vùng.", "B. tăng nhanh, cơ cấu dân số già.", "C. tập trung chủ yếu ở thành thị.", "D. cơ cấu dân số vàng và đang già hóa."], ans: "D", exp: "Việt Nam đang trong thời kì dân số vàng và có xu hướng già hóa dân số." },
+                { id: "TN15", q: "Câu 15. Phân bố dân cư chưa hợp lí làm ảnh hưởng đến", opts: ["A. việc sử dụng lao động.", "B. mức gia tăng dân số.", "C. tốc độ đô thị hóa.", "D. quy mô dân số của cả nước."], ans: "A", exp: "Nơi thừa lao động, nơi thiếu lao động gây khó khăn cho sử dụng lao động và khai thác tài nguyên." },
+                { id: "TN16", q: "Câu 16. Đặc điểm nào sau đây không đúng với dân cư nước ta?", opts: ["A. Dân số đông, nhiều thành phần dân tộc.", "B. Gia tăng dân số giảm, thời kì dân số vàng.", "C. Dân cư phân bố đồng đều giữa thành thị và nông thôn.", "D. Cơ cấu dân số theo nhóm tuổi có biến đổi nhanh chóng."], ans: "C", exp: "Dân cư phân bố không đồng đều giữa thành thị và nông thôn, đồng bằng và miền núi." },
+                { id: "TN17", q: "Câu 17. Dân số đông tạo ra thuận lợi chủ yếu nào sau đây?", opts: ["A. lao động dồi dào, thị trường tiêu thụ rộng lớn.", "B. lao động dồi dào, chất lượng lao động tăng lên.", "C. thị trường tiêu thụ lớn, lợi thế về thu hút đầu tư nước ngoài.", "D. lao động trẻ, có khả năng tiếp thu nhanh khoa học kĩ thuật."], ans: "A", exp: "Dân số đông mang lại nguồn lao động dồi dào và thị trường tiêu thụ rộng lớn." },
+                { id: "TN18", q: "Câu 18. Nhiều thành phần dân tộc giúp nước ta có thuận lợi chủ yếu nào sau đây?", opts: ["A. Dân số đông, nguồn lao động dồi dào.", "B. Nguồn lao động dồi dào, thị trường tiêu thụ rộng lớn.", "C. Có sự đa dạng về văn hóa, phong tục, tập quán.", "D. Lao động trẻ nhưng có nhiều kinh nghiệm trong sản xuất."], ans: "C", exp: "54 dân tộc tạo kho tàng văn hóa, lễ hội, ẩm thực đa dạng cho phát triển du lịch." },
+                { id: "TN19", q: "Câu 19. Các đô thị của nước ta hiện nay", opts: ["A. đều nâng cấp và đồng bộ hạ tầng ở các vùng.", "B. quy hoạch tất cả là đô thị loại 1 và tổng hợp.", "C. phân bố đồng đều giữa vùng núi - đồng bằng.", "D. có số lượng và quy mô dân số đang tăng lên."], ans: "D", exp: "Số lượng đô thị và quy mô dân số đô thị liên tục tăng." },
+                { id: "TN20", q: "Câu 20. Đô thị hóa ở nước ta hiện nay", opts: ["A. tỉ lệ dân thành thị tăng nhanh.", "B. cơ sở hạ tầng đô thị hiệnđại.", "C. đô thị đều có quy mô rấtlớn.", "D. có nhiều loại đô thị khác nhau."], ans: "A", exp: "Tỉ lệ dân thành thị tăng dần qua các năm." },
+                { id: "TN21", q: "Câu 21. Tác động lớn nhất của quá trình đô thị hóa tới sự phát triển kinh tế nước ta là", opts: ["A. làm chuyển dịch cơ cấu kinh tế.", "B. tạo việc làm cho người lao động.", "C. tăng thu nhập cho người dân.", "D. gây sức ép đến môi trường đô thị."], ans: "A", exp: "Đô thị hóa thúc đẩy mạnh mẽ chuyển dịch cơ cấu kinh tế theo hướng công nghiệp - dịch vụ." },
+                { id: "TN22", q: "Câu 22. Phát biểu nào thể hiện tác động tích cực của quá trình đô thị hóa tới xã hội nước ta?", opts: ["A. Tạo ra nhiều việc làm cho người lao động.", "B. Cơ sở vật chất kĩ thuật được tăng cường.", "C. Thúc đẩy sự chuyển dịch cơ cấu kinh tế.", "D. Giảm nguy cơ ô nhiễm môi trường đô thị."], ans: "A", exp: "Đô thị mở rộng tạo thêm nhiều việc làm và nâng cao đời sống xã hội." },
+                { id: "TN23", q: "Câu 23. Các thành phố ở nước ta hiện nay", opts: ["A. hoàn toàn trực thuộc các tỉnh.", "B. chỉ có chức năng hành chính.", "C. tập trung ở khu vực miền núi.", "D. là thị trường tiêu thụ rộng."], ans: "D", exp: "Thành phố tập trung đông dân và sức mua lớn nên là thị trường tiêu thụ rộng." },
+                { id: "TN24", q: "Câu 24. Chuyển dịch cơ cấu kinh tế nước ta hiện nay", opts: ["A. chỉ hình thành các khu kinh tế ven biển.", "B. làm thay đổi tỉ trọng các ngành kinh tế.", "C. tập trung những ngành có hiệu quả thấp.", "D. không có quan hệ với công nghiệp hóa."], ans: "B", exp: "Chuyển dịch cơ cấu kinh tế thể hiện ở sự thay đổi tỉ trọng các ngành, thành phần, lãnh thổ." },
+                { id: "TN25", q: "Câu 25. Nhận định nào sau đây không phải là ý nghĩa của chuyển dịch cơ cấu kinh tế ở nước ta hiện nay", opts: ["A. Khai thác hợp lí các nguồn lực theo hướng bền vững.", "B. Khai thác tối đa các nguồn lợi về tài nguyên thiên nhiên.", "C. Thúc đẩy tăng trưởng kinh tế, bảo vệ môi trường.", "D. Tăng cường cập nhập, áp dụng khoa học công nghệ tạo nên các phương thức quản lí mới."], ans: "B", exp: "Không khai thác tối đa/cạn kiệt tài nguyên mà khai thác hợp lí, hiệu quả và bền vững." },
+                { id: "TN26", q: "Câu 26. Phát biểu nào sau đây không đúng với khu vực dịch vụ trong cơ cấu GDP nước ta?", opts: ["A. Kết cấu hạ tầng kinh tế và đô thị phát triển.", "B. Có những bước tăng trưởng ở một số mặt.", "C. Dịch vụ đóng góp nhỏ vào cơ cấu kinh tế.", "D. Nhiều loại hình dịch vụ mới được ra đời."], ans: "C", exp: "Khu vực dịch vụ chiếm tỉ trọng lớn và ngày càng quan trọng trong cơ cấu GDP." },
+                { id: "TN27", q: "Câu 27. Sự chuyển dịch cơ cấu kinh tế theo ngành ở nước ta:", opts: ["A. Xuất hiện các khu công nghiệp quy mô lớn.", "B. Tỉ trọng ngành công nghiệp ngày càng tăng.", "C. Hình thành được các vùng kinh tế trọng điểm.", "D. Hình thành các vùng chuyên canh nông nghiệp."], ans: "B", exp: "Xu hướng chung là tăng tỉ trọng công nghiệp - xây dựng và dịch vụ, giảm tỉ trọng nông - lâm - ngư nghiệp." },
+                { id: "TN28", q: "Câu 28. Nhân tố tác động chủ yếu đến chuyển dịch cơ cấu ngành kinh tế ở nước ta hiện nay là", opts: ["A. quá trình công nghiệp hoá, hiện đại hoá.", "B. sự thay đổi cơ cấu lao động theo ngành.", "C. đường lối phát triển nền kinh tế thị trường.", "D. sự phát triển của nhiều hình thức sở hữu."], ans: "A", exp: "Công nghiệp hóa, hiện đại hóa là động lực chủ yếu thúc đẩy chuyển dịch cơ cấu ngành." },
+                { id: "TN29", q: "Câu 29. Biểu hiện của chuyển dịch trong nội bộ ngành công nghiệp nước ta hiện nay là", opts: ["A. đa dạng thành phần kinh tế trong công nghiệp.", "B. ưu tiên phát triển một số ngành công nghệ cao.", "C. đẩy mạnh xây dựng khu công nghiệp tập trung.", "D. mở rộng các trung tâm công nghiệp quy mô lớn."], ans: "B", exp: "Chuyển dịch nội bộ ngành theo hướng tăng các ngành công nghệ cao, chế biến sâu." },
+                { id: "TN30", q: "Câu 30. Vai trò chủ đạo trong nền kinh tế của kinh tế Nhà nước thể hiện qua việc thành phần này", opts: ["A. chiếm tỉ trọng cao nhất và ngày càng tăng trong cơ cấu GDP.", "B. thu hút được nhiều lao động và tạo ra nguồn vốn đầu tư lớn.", "C. ổn định kinh tế vĩ mô và nắm giữ các ngành kinh tế then chốt.", "D. tạo động lực phát triển kinh tế và giải quyết nhiều việc làm."], ans: "C", exp: "Kinh tế Nhà nước giữ vai trò chủ đạo, nắm giữ các lĩnh vực then chốt và định hướng vĩ mô." },
+                { id: "TN31", q: "Câu 31. Sản xuất lương thực ở nước ta hiện nay", opts: ["A. có năng suất ngày càng tăng.", "B. tập trung chủ yếu ở đồng bằng Bắc Bộ.", "C. chỉ dùng để cung cấp hàng xuất khẩu.", "D. hoàn toàn dùng để chăn nuôi gia cầm."], ans: "A", exp: "Nhờ giống mới và thâm canh, năng suất lương thực tăng liên tục." },
+                { id: "TN32", q: "Câu 32. Cây công nghiệp ở nước ta hiện nay", opts: ["A. chỉ phân bố tập trung ở vùng núi.", "B. được trồng theo hướng tập trung.", "C. chủ yếu là có nguồn gốc cận nhiệt.", "D. có cơ cấu cây trồng chưa đa dạng."], ans: "B", exp: "Hình thành các vùng chuyên canh cây công nghiệp tập trung quy mô lớn." },
+                { id: "TN33", q: "Câu 33. Chăn nuôi bò sữa phát triển khá mạnh ở ven thành phố lớn chủ yếu do", opts: ["A. truyền thống chăn nuôi của vùng ngoại thành.", "B. điều kiện chăm sóc thuận lợi.", "C. nhu cầu của thị trường lớn.", "D. cơ sở kỹ thuật phục vụ chăn nuôi hiện đại."], ans: "C", exp: "Thị trường tiêu thụ sữa tươi tại các đô thị lớn rất cao." },
+                { id: "TN34", q: "Câu 34. Chăn nuôi lợn tập trung nhiều ở các đồng bằng lớn của nước ta chủ yếu là do", opts: ["A. thị trường tiêu thụ lớn, lao động có kinh nghiệm.", "B. lao động có kinh nghiệm, dịch vụ thú y đảm bảo.", "C. dịch vụ thú y đảm bảo, nguồn thức ăn phong phú.", "D. nguồn thức ăn phong phú, thị trường tiêu thụ lớn."], ans: "D", exp: "Đồng bằng có nguồn lương thực/thức ăn dồi dào và dân cư đông (thị trường lớn)." },
+                { id: "TN35", q: "Câu 35. Ngành trồng trọt của nước ta hiện nay", opts: ["A. chỉ quan tâm đến nhu cầu nội địa.", "B. chưa phát triển sản xuất hàng hóa.", "C. còn mang tính bấp bênh, mùa vụ.", "D. phụ thuộc hoàn toàn vào tự nhiên."], ans: "C", exp: "Trồng trọt vẫn chịu tác động của thời tiết, sâu bệnh và tính mùa vụ." },
+                { id: "TN36", q: "Câu 36. Nông nghiệp công nghệ cao đang là xu hướng phát triển mạnh ở nước ta chủ yếu do", opts: ["A. tăng sản lượng, kiểm soát tốt dịch bệnh.", "B. hiệu quả sản xuất cao, bảo vệ môi trường.", "C. phù hợp tiêu chuẩn quốc tế, dễ tiêu thụ.", "D. tiết kiệm chi phí, hạ giá thành sản phẩm."], ans: "B", exp: "Nâng cao năng suất, chất lượng, giá trị gia tăng và giảm phát thải/ô nhiễm." },
+                { id: "TN37", q: "Câu 37. Cây chè được trồng nhiều ở:", opts: ["A. Trung du và miền núi Phía Bắc", "B. Đông Nam Bộ", "C. Đồng bằng sông Hồng", "D. Duyên hải miền Trung"], ans: "A", exp: "Trung du và miền núi Bắc Bộ là vùng chè lớn nhất nước ta." },
+                { id: "TN38", q: "Câu 38. Loại cây lương thực quan trọng nhất nước ta:", opts: ["A. Lúa mì.", "B. Lúa gạo", "C. Ngô", "D. Lúa mạch"], ans: "B", exp: "Lúa gạo là cây lương thực chủ lực." },
+                { id: "TN39", q: "Câu 39. Vùng sản xuất lúa gạo lớn nhất nước ta:", opts: ["A. Trung du và miền núi Bắc Bộ", "B. Đồng bằng sông Cửu Long", "C. Đồng bằng sông Hồng", "D. Duyên hải miền Trung"], ans: "B", exp: "Đồng bằng sông Cửu Long chiếm tỉ trọng lớn nhất về diện tích và sản lượng lúa." },
+                { id: "TN40", q: "Câu 40. Biểu đồ đường thể hiện số lượng trâu và bò (nghìn con) từ 2015 - 2021 thể hiện nội dung:", opts: ["A. Tốc độ tăng trưởng số lượng trâu, số lượng bò của nước ta từ 2015 – 2021", "B. Sự thay đổi số lượng trâu, số lượng bò của nước ta từ 2015 – 2021", "C. Sự chuyển dịch cơ cấu số lượng trâu, số lượng bò của nước ta từ 2015 – 2021", "D. Quy mô và cơ cấu số lượng trâu, số lượng bò của nước ta từ 2015 – 2021"], ans: "B", exp: "Biểu đồ đường với số liệu tuyệt đối (nghìn con) thể hiện sự thay đổi/biến động số lượng." }
+            ],
+            tf: [
+                {
+                    id: "DS01",
+                    title: "Câu 1. Khí hậu nhiệt đới ẩm gió mùa & địa hình",
+                    passage: "Nước ta có khí hậu nhiệt đới ẩm gió mùa với nhiệt, ẩm cao và các loại gió hoạt động theo mùa. Biểu hiện rõ rệt là xâm thực mạnh ở đồi núi và bồi tụ nhanh ở đồng bằng hạ lưu.",
+                    statements: [
+                        { k: "a", text: "Vùng núi cao có khí hậu mát mẻ, thuận lợi cho cây cận nhiệt, ôn đới và du lịch.", ans: true },
+                        { k: "b", text: "Địa hình cacx-tơ là kết quả tác động của khí hậu nhiệt đới ẩm gió mùa trên đá vôi.", ans: true },
+                        { k: "c", text: "Phía Nam có nền nhiệt thấp hơn nên phân hóa đai cao khác miền Bắc.", ans: false },
+                        { k: "d", text: "Xâm thực ở đồi núi kéo theo sụt lún ở đồng bằng.", ans: false }
+                    ]
+                },
+                {
+                    id: "DS02",
+                    title: "Câu 2. Nhiệt độ và lượng mưa trung bình Hà Nội",
+                    passage: "Trạm Hà Nội có nhiệt độ cao nhất tháng 7 (28,9°C), thấp nhất tháng 1 (16,4°C); mưa tập trung vào các tháng mùa hạ.",
+                    statements: [
+                        { k: "a", text: "Nhiệt độ trung bình năm là 25,5°C, biên độ nhiệt năm là 12,5°C.", ans: false },
+                        { k: "b", text: "Tổng lượng mưa đạt 1667,2 mm, mùa mưa từ tháng 5 đến tháng 9.", ans: true },
+                        { k: "c", text: "Khí hậu Hà Nội nhiệt đới ẩm gió mùa, có một mùa đông lạnh.", ans: true },
+                        { k: "d", text: "Biểu đồ kết hợp thích hợp nhất để thể hiện nhiệt độ và lượng mưa.", ans: true }
+                    ]
+                },
+                {
+                    id: "DS03",
+                    title: "Câu 3. Cơ cấu dân số vàng của Việt Nam",
+                    passage: "Việt Nam trong thời kì dân số vàng kể từ năm 2007, nhóm 15 - 64 tuổi cao gấp đôi nhóm phụ thuộc.",
+                    statements: [
+                        { k: "a", text: "Cơ cấu dân số theo nhóm tuổi đang có sự thay đổi.", ans: true },
+                        { k: "b", text: "Lực lượng lao động đông đảo nhất trong lịch sử.", ans: true },
+                        { k: "c", text: "Tạo thuận lợi ngay cho mọi ngành công nghệ cao mà không cần đào tạo.", ans: false },
+                        { k: "d", text: "Thách thức lớn là lao động có tay nghề cao còn hạn chế.", ans: true }
+                    ]
+                },
+                {
+                    id: "DS04",
+                    title: "Câu 4. Đô thị hóa Việt Nam",
+                    passage: "Năm 2024, tỉ lệ dân thành thị khoảng 38,5%; nhiều đô thị được quy hoạch hiện đại, thông minh.",
+                    statements: [
+                        { k: "a", text: "Tỉ lệ dân thành thị có xu hướng tăng nhưng còn thấp so với nhiều nước.", ans: true },
+                        { k: "b", text: "Đô thị hóa là nguyên nhân làm tăng tỉ lệ dân thành thị.", ans: true },
+                        { k: "c", text: "Khác biệt giữa các vùng chủ yếu do trình độ công nghiệp hóa.", ans: true },
+                        { k: "d", text: "Đô thị hóa không gây sức ép nào cho hạ tầng và môi trường.", ans: false }
+                    ]
+                }
+            ],
+            sa: [
+                { id: "TLN01", q: "Câu 1. Núi cao 2500m có nhiệt độ 13°C (gió khô xuống núi, giảm 1°C/100m). Tính nhiệt độ ở độ cao 300m.", ans: "35", tol: 0.2, exp: "Chênh lệch 2200m → tăng 22°C → 13 + 22 = 35°C." },
+                { id: "TLN02", q: "Câu 2. Chân sườn đón gió ẩm 25°C, chân sườn khuất gió 35°C (phơn khô ráo). Tính độ cao đỉnh núi (m).", ans: "2000", tol: 50, exp: "Chênh lệch 10°C ứng với khoảng 2000m (theo quy tắc tính phơn phổ thông)." },
+                { id: "TLN03", q: "Câu 3. Nhiệt độ thấp nhất 17,8°C, cao nhất 31,3°C. Biên độ nhiệt năm là bao nhiêu °C?", ans: "13.5", tol: 0.1, exp: "31,3 - 17,8 = 13,5°C." },
+                { id: "TLN04", q: "Câu 4. Dân số 99 774,4 nghìn người, diện tích 331 212 km². Mật độ dân số (người/km²) là bao nhiêu?", ans: "301", tol: 1, exp: "99 774 400 / 331 212 ≈ 301 người/km²." },
+                { id: "TLN05", q: "Câu 5. Dân số 99 304,5 nghìn, dân thành thị 36 963,3 nghìn. Tỉ lệ dân nông thôn (%) là bao nhiêu?", ans: "62.8", tol: 0.2, exp: "(99304,5 - 36963,3) / 99304,5 * 100 ≈ 62,8%." },
+                { id: "TLN06", q: "Câu 6. Năng suất lúa đông xuân 66,8 tạ/ha, diện tích 7,1 triệu ha. Sản lượng (triệu tấn) là bao nhiêu?", ans: "47.4", tol: 0.2, exp: "66,8 × 0,1 × 7,1 ≈ 47,4 triệu tấn." },
+                { id: "TLN07", q: "Câu 7. Dân số 98,5 triệu, tỉ lệ dân thành thị 38,2%. Số dân thành thị (triệu người) là bao nhiêu?", ans: "37.6", tol: 0.2, exp: "98,5 × 0,382 ≈ 37,6 triệu người." },
+                { id: "TLN08", q: "Câu 8. Diện tích lúa 7,1 triệu ha, sản lượng 45,2 triệu tấn. Năng suất lúa (tạ/ha) là bao nhiêu?", ans: "64", tol: 1, exp: "45,2 × 10 / 7,1 ≈ 63,7 → 64 tạ/ha." }
+            ],
+            essay: [
+                { title: "Câu 1. Tự luận", prompt: "So sánh và giải thích nhiệt độ trung bình năm, tháng 1 và tháng 7 tại Hà Nội, Huế, Cà Mau.", hint: "Chú ý vĩ độ tăng dần từ Nam ra Bắc và ảnh hưởng của gió mùa Đông Bắc vào tháng 1." },
+                { title: "Câu 2. Tự luận", prompt: "Vẽ biểu đồ tròn cơ cấu dân số theo nhóm tuổi (2011 - 2021), rút ra nhận xét và giải thích.", hint: "Nhóm 0-14 và 15-64 giảm nhẹ, nhóm ≥65 tuổi tăng (già hóa dân số)." },
+                { title: "Câu 3. Tự luận", prompt: "Vẽ biểu đồ thể hiện chuyển dịch cơ cấu lao động theo ngành kinh tế (2010 - 2024) và nhận xét.", hint: "Ưu tiên biểu đồ miền hoặc cột chồng 100%." }
+            ]
+        };
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function shuffleMcOptions(card) {
+            const letters = ['A', 'B', 'C', 'D'];
+            const parsed = card.opts.map(opt => {
+                const trimmed = opt.trim();
+                const origLetter = trimmed.charAt(0);
+                const body = trimmed.replace(/^[A-D]\.\s*/, '');
+                return { body, isCorrect: origLetter === card.ans };
+            });
+            const mixed = shuffle(parsed);
+            const newOpts = mixed.map((item, idx) => `${letters[idx]}. ${item.body}`);
+            const correctIdx = mixed.findIndex(item => item.isCorrect);
+            return {
+                ...card,
+                opts: newOpts,
+                ans: letters[correctIdx >= 0 ? correctIdx : 0]
+            };
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    practiceState = {
+                        mc: parsed.mc && typeof parsed.mc === 'object' ? parsed.mc : {},
+                        tf: parsed.tf && typeof parsed.tf === 'object' ? parsed.tf : {},
+                        sa: parsed.sa && typeof parsed.sa === 'object' ? parsed.sa : {}
+                    };
+                }
+            } catch (e) {
+                practiceState = { mc: {}, tf: {}, sa: {} };
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(practiceState));
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn localStorage
+            }
+        }
+
+        // Tạo đề kiểm tra: 18 TN (0,25đ) + 2 ĐS (1đ) + 6 TLN (0,25đ), chia riêng 3 phần
+        function buildExam() {
+            const mcPick = shuffle(BANK.mc).slice(0, 18).map(c => ({
+                kind: 'mc',
+                data: shuffleMcOptions(c),
+                locked: false,
+                answer: null
+            }));
+            const tfPick = shuffle(BANK.tf).slice(0, 2).map(c => ({
+                kind: 'tf',
+                data: { ...c, statements: shuffle(c.statements) },
+                locked: {},
+                answer: {}
+            }));
+            const saPick = shuffle(BANK.sa).slice(0, 6).map(c => ({
+                kind: 'sa',
+                data: c,
+                locked: false,
+                answer: ''
+            }));
+            examParts = { mc: mcPick, tf: tfPick, sa: saPick };
+            examSubmitted = false;
+            document.getElementById('exam-result-card').classList.add('hidden');
+            updateExamCount();
+            render();
+        }
+
+        function buildPracticeDeck() {
+            const deck = [];
+            if (pFilter === 'all' || pFilter === 'mc') BANK.mc.forEach(d => deck.push({ kind: 'mc', data: d }));
+            if (pFilter === 'all' || pFilter === 'tf') BANK.tf.forEach(d => deck.push({ kind: 'tf', data: d }));
+            if (pFilter === 'all' || pFilter === 'sa') BANK.sa.forEach(d => deck.push({ kind: 'sa', data: d }));
+            practiceCards = deck;
+            practiceIndex = 0;
+            practiceFlipped = false;
+        }
+
+        function updatePracticeCount() {
+            const done = Object.keys(practiceState.mc).length + Object.keys(practiceState.tf).length + Object.keys(practiceState.sa).length;
+            const pDoneEl = document.getElementById('p-done');
+            if (pDoneEl) {
+                pDoneEl.textContent = done;
+            }
+        }
+
+        function updateExamCount() {
+            const allExam = [...examParts.mc, ...examParts.tf, ...examParts.sa];
+            const answered = allExam.filter(it => {
+                if (it.kind === 'mc') return Boolean(it.answer);
+                if (it.kind === 'sa') return String(it.answer || '').trim() !== '';
+                return it.data.statements.every(s => typeof it.answer[s.k] === 'boolean');
+            }).length;
+            const eAnsEl = document.getElementById('e-answered');
+            if (eAnsEl) eAnsEl.textContent = answered;
+        }
+
+        function gradeExam() {
+            examSubmitted = true;
+            let mcRight = 0, tfScore = 0, saRight = 0;
+            const tfTable = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+
+            examParts.mc.forEach(it => {
+                it.locked = true;
+                if (it.answer === it.data.ans) mcRight++;
+            });
+            examParts.tf.forEach(it => {
+                it.data.statements.forEach(s => { it.locked[s.k] = true; });
+                let right = 0;
+                it.data.statements.forEach(s => { if (it.answer[s.k] === s.ans) right++; });
+                tfScore += tfTable[right] ?? 0;
+            });
+            examParts.sa.forEach(it => {
+                it.locked = true;
+                const num = parseFloat(String(it.answer || '').replace(',', '.'));
+                const target = parseFloat(it.data.ans);
+                if (!Number.isNaN(num) && Math.abs(num - target) <= it.data.tol) saRight++;
+            });
+
+            const mcScore = mcRight * 0.25;
+            const saScore = saRight * 0.25;
+            const total = mcScore + tfScore + saScore;
+            const score10 = (total / 8) * 10;
+
+            document.getElementById('e-total-score').textContent = total.toFixed(2);
+            document.getElementById('e-score-10').textContent = score10.toFixed(2);
+            document.getElementById('e-mc-detail').textContent = `${mcRight}/18 (${mcScore.toFixed(2)}đ)`;
+            document.getElementById('e-tf-detail').textContent = `${tfScore.toFixed(2)}đ`;
+            document.getElementById('e-sa-detail').textContent = `${saRight}/6 (${saScore.toFixed(2)}đ)`;
+            document.getElementById('exam-result-card').classList.remove('hidden');
+            render();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderExamCard(it, part, idx, pointLabel) {
+            const headerTag = `<span class="text-xs font-extrabold text-orange-700 bg-orange-50 px-2.5 py-1 rounded-lg">Câu ${idx + 1} • ${pointLabel}</span>`;
+
+            if (it.kind === 'mc') {
+                const chosen = it.answer;
+                const locked = Boolean(it.locked);
+                const showAns = examSubmitted;
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">${headerTag}${locked ? '<span class="text-xs font-semibold text-orange-600"><i class="fa-solid fa-lock mr-1"></i>Đã khóa</span>' : ''}</div>
+                        <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${it.data.q}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${it.data.opts.map(o => {
+                                const letter = o.trim().charAt(0);
+                                let cls = 'border-slate-200 hover:border-emerald-400 text-slate-800';
+                                if (!examSubmitted && chosen === letter) cls = 'border-amber-500 bg-amber-50 font-bold text-amber-950';
+                                if (showAns) {
+                                    if (letter === it.data.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                                    else if (letter === chosen) cls = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+                                }
+                                return `<button type="button" ${locked ? 'disabled' : ''} onclick="chooseExamMc('${part}', ${idx}, '${letter}')" class="tap-target text-left p-3 rounded-xl border text-xs sm:text-sm transition disabled:opacity-80 ${cls}">${o}</button>`;
+                            }).join('')}
+                        </div>
+                        ${showAns ? `<p class="mt-3 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl"><strong>Giải thích:</strong> ${it.data.exp}</p>` : ''}
+                    </div>
+                `;
+            }
+
+            if (it.kind === 'tf') {
+                const selMap = it.answer || {};
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                        <div class="mb-2">${headerTag} <span class="font-bold text-slate-900 text-sm ml-1">${it.data.title}</span></div>
+                        <p class="text-xs italic text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3">${it.data.passage}</p>
+                        <div class="space-y-2">
+                            ${it.data.statements.map(s => {
+                                const val = selMap[s.k];
+                                const locked = Boolean(it.locked?.[s.k]);
+                                const showAns = examSubmitted;
+                                const tCls = val === true ? (showAns ? (s.ans ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-amber-600 text-white border-amber-600') : 'border-slate-200';
+                                const fCls = val === false ? (showAns ? (!s.ans ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'bg-amber-600 text-white border-amber-600') : 'border-slate-200';
+                                return `
+                                    <div class="p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                                        <span class="font-medium text-slate-800">${s.k}) ${s.text} ${showAns ? `<span class="text-xs font-bold ml-1 text-emerald-700">[Đáp án: ${s.ans ? 'Đúng' : 'Sai'}]</span>` : ''}</span>
+                                        <div class="flex gap-2 shrink-0">
+                                            <button type="button" ${locked ? 'disabled' : ''} onclick="chooseExamTf(${idx}, '${s.k}', true)" class="tap-target px-3.5 rounded-lg border font-bold disabled:opacity-80 ${tCls}">Đúng</button>
+                                            <button type="button" ${locked ? 'disabled' : ''} onclick="chooseExamTf(${idx}, '${s.k}', false)" class="tap-target px-3.5 rounded-lg border font-bold disabled:opacity-80 ${fCls}">Sai</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            const val = it.answer || '';
+            const locked = Boolean(it.locked);
+            const showAns = examSubmitted;
+            return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">${headerTag}${locked ? '<span class="text-xs font-semibold text-orange-600"><i class="fa-solid fa-lock mr-1"></i>Đã khóa</span>' : ''}</div>
+                    <p class="font-bold text-slate-900 text-sm sm:text-base mb-3">${it.data.q}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" ${locked ? 'disabled' : ''} value="${escapeHtml(val)}" placeholder="Nhập số..." onchange="chooseExamSa(${idx}, this.value)" class="tap-target px-3.5 rounded-xl border border-slate-300 text-sm w-44 disabled:bg-slate-100">
+                    </div>
+                    ${showAns ? `<p class="mt-2.5 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-2.5 rounded-xl"><strong>Đáp án tham khảo:</strong> ${escapeHtml(it.data.ans)} • ${escapeHtml(it.data.exp)}</p>` : ''}
+                </div>
+            `;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function renderPracticeFlashcard(fcWrap) {
+            if (!practiceCards.length) {
+                fcWrap.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">Không có thẻ nào trong bộ lọc này.</div>`;
+                return;
+            }
+            const it = practiceCards[practiceIndex];
+            const total = practiceCards.length;
+
+            let bodyHtml = '';
+            let backAnswerHtml = '';
+
+            if (it.kind === 'mc') {
+                const chosen = practiceState.mc[it.data.id];
+                bodyHtml = `
+                    <p class="font-bold text-slate-900 text-base sm:text-lg mb-3">${it.data.q}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        ${it.data.opts.map(o => {
+                            const letter = o.trim().charAt(0);
+                            let cls = 'border-slate-200 hover:border-emerald-400 text-slate-800';
+                            if (chosen) {
+                                if (letter === it.data.ans) cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                                else if (letter === chosen) cls = 'border-rose-500 bg-rose-50 text-rose-950 font-semibold';
+                            }
+                            return `<button type="button" onclick="choosePracticeMc('${it.data.id}', '${letter}')" class="tap-target text-left p-3 rounded-xl border text-xs sm:text-sm transition ${cls}">${o}</button>`;
+                        }).join('')}
+                    </div>
+                `;
+                backAnswerHtml = `
+                    <div class="text-xl font-extrabold text-emerald-400 mb-2">Đáp án đúng: ${it.data.ans}</div>
+                    <p class="text-sm text-slate-200">${it.data.exp}</p>
+                `;
+            } else if (it.kind === 'tf') {
+                const selMap = practiceState.tf[it.data.id] || {};
+                bodyHtml = `
+                    <div class="font-bold text-slate-900 text-sm sm:text-base mb-2">${it.data.title}</div>
+                    <p class="text-xs italic text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-3">${it.data.passage}</p>
+                    <div class="space-y-2">
+                        ${it.data.statements.map(s => {
+                            const val = selMap[s.k];
+                            const tCls = val === true ? (s.ans ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'border-slate-200';
+                            const fCls = val === false ? (s.ans === false ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-rose-600 text-white border-rose-600') : 'border-slate-200';
+                            return `
+                                <div class="p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                                    <span class="font-medium text-slate-800">${s.k}) ${s.text}</span>
+                                    <div class="flex gap-2 shrink-0">
+                                        <button type="button" onclick="choosePracticeTf('${it.data.id}', '${s.k}', true)" class="tap-target px-3.5 rounded-lg border font-bold ${tCls}">Đúng</button>
+                                        <button type="button" onclick="choosePracticeTf('${it.data.id}', '${s.k}', false)" class="tap-target px-3.5 rounded-lg border font-bold ${fCls}">Sai</button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                backAnswerHtml = `
+                    <div class="text-lg font-extrabold text-emerald-400 mb-2">Đối chiếu từng mệnh đề</div>
+                    <div class="space-y-1.5 text-sm text-slate-200">
+                        ${it.data.statements.map(s => `<div><strong>${s.k.toUpperCase()}:</strong> ${s.ans ? 'Đúng' : 'Sai'} — ${s.text}</div>`).join('')}
+                    </div>
+                `;
+            } else {
+                const val = practiceState.sa[it.data.id] || '';
+                bodyHtml = `
+                    <p class="font-bold text-slate-900 text-base sm:text-lg mb-3">${escapeHtml(it.data.q)}</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" value="${escapeHtml(val)}" placeholder="Nhập số..." onchange="choosePracticeSa('${it.data.id}', this.value)" class="tap-target px-3.5 rounded-xl border border-slate-300 text-sm w-44">
+                        <button type="button" onclick="togglePracticeFlip()" class="tap-target px-4 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold">Xem đáp án</button>
+                    </div>
+                `;
+                backAnswerHtml = `
+                    <div class="text-xl font-extrabold text-emerald-400 mb-2">Đáp án tham khảo: ${escapeHtml(it.data.ans)}</div>
+                    <p class="text-sm text-slate-200">${escapeHtml(it.data.exp)}</p>
+                `;
+            }
+
+            fcWrap.innerHTML = `
+                <div class="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
+                    <span>Flashcard Luyện tập</span>
+                    <span>Thẻ <strong>${practiceIndex + 1}</strong> / ${total}</span>
+                </div>
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden">
+                    <div class="${practiceFlipped ? 'hidden' : 'block'} p-5 sm:p-7">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                            <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">${it.data.id}</span>
+                            <button type="button" onclick="togglePracticeFlip()" class="tap-target px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold">
+                                <i class="fa-solid fa-rotate mr-1"></i>Lật thẻ
+                            </button>
+                        </div>
+                        ${bodyHtml}
+                    </div>
+                    <div class="${practiceFlipped ? 'block' : 'hidden'} p-5 sm:p-7 bg-slate-900 text-white">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                            <span class="text-xs font-bold text-emerald-400 uppercase">Mặt sau • Đáp án &amp; Giải thích</span>
+                            <button type="button" onclick="togglePracticeFlip()" class="tap-target px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold">
+                                <i class="fa-solid fa-arrow-left mr-1"></i>Quay lại câu hỏi
+                            </button>
+                        </div>
+                        ${backAnswerHtml}
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" ${practiceIndex === 0 ? 'disabled' : ''} onclick="movePracticeCard(-1)" class="tap-target px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold text-sm disabled:opacity-40">
+                        <i class="fa-solid fa-arrow-left mr-1"></i>Trước
+                    </button>
+                    <button type="button" onclick="shufflePracticeDeck()" class="tap-target px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-bold text-sm">
+                        <i class="fa-solid fa-shuffle mr-1"></i>Trộn thẻ
+                    </button>
+                    <button type="button" ${practiceIndex >= total - 1 ? 'disabled' : ''} onclick="movePracticeCard(1)" class="tap-target px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm disabled:opacity-40">
+                        Tiếp<i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function render() {
+            const fcWrap = document.getElementById('flashcard-container');
+            const qWrap = document.getElementById('questions-container');
+            const eWrap = document.getElementById('essay-container');
+            const pBar = document.getElementById('practice-toolbar');
+            const eBar = document.getElementById('exam-toolbar');
+            if (!fcWrap || !qWrap || !eWrap) return;
+
+            if (pBar) pBar.classList.toggle('hidden', activeTab !== 'practice');
+            if (eBar) eBar.classList.toggle('hidden', activeTab !== 'exam');
+            fcWrap.classList.toggle('hidden', activeTab !== 'practice');
+            qWrap.classList.toggle('hidden', activeTab !== 'exam');
+            eWrap.classList.toggle('hidden', activeTab !== 'essay');
+
+            if (activeTab === 'essay') {
+                eWrap.innerHTML = BANK.essay.map(item => `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <div class="text-xs font-bold text-indigo-600 uppercase mb-1">${item.title}</div>
+                        <p class="font-bold text-slate-900 mb-2">${item.prompt}</p>
+                        <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100"><strong>Gợi ý:</strong> ${item.hint}</p>
+                    </div>
+                `).join('');
+                return;
+            }
+
+            if (activeTab === 'practice') {
+                renderPracticeFlashcard(fcWrap);
+                return;
+            }
+
+            // Chế độ Kiểm tra: chia riêng 3 phần
+            qWrap.innerHTML = `
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3">
+                        <h2 class="font-extrabold text-emerald-900 text-sm sm:text-base">Phần 1: Trả lời chọn đáp án (18 câu • 0,25đ/câu)</h2>
+                        <span class="text-xs font-bold text-emerald-700">4,50đ</span>
+                    </div>
+                    <div class="space-y-3">
+                        ${examParts.mc.map((it, idx) => renderExamCard(it, 'mc', idx, '0,25đ')).join('')}
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3">
+                        <h2 class="font-extrabold text-amber-900 text-sm sm:text-base">Phần 2: Đúng Sai (2 câu • 1,0đ/câu)</h2>
+                        <span class="text-xs font-bold text-amber-700">2,00đ</span>
+                    </div>
+                    <div class="space-y-3">
+                        ${examParts.tf.map((it, idx) => renderExamCard(it, 'tf', idx, '1,0đ')).join('')}
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between bg-indigo-50 border border-indigo-200 rounded-2xl px-4 py-3">
+                        <h2 class="font-extrabold text-indigo-900 text-sm sm:text-base">Phần 3: Trả lời ngắn (6 câu • 0,25đ/câu)</h2>
+                        <span class="text-xs font-bold text-indigo-700">1,50đ</span>
+                    </div>
+                    <div class="space-y-3">
+                        ${examParts.sa.map((it, idx) => renderExamCard(it, 'sa', idx, '0,25đ')).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function togglePracticeFlip() {
+            practiceFlipped = !practiceFlipped;
+            render();
+        }
+
+        function movePracticeCard(delta) {
+            const next = practiceIndex + delta;
+            if (next < 0 || next >= practiceCards.length) return;
+            practiceIndex = next;
+            practiceFlipped = false;
+            render();
+        }
+
+        function shufflePracticeDeck() {
+            practiceCards = shuffle(practiceCards);
+            practiceIndex = 0;
+            practiceFlipped = false;
+            render();
+        }
+
+        function choosePracticeMc(id, letter) {
+            practiceState.mc[id] = letter;
+            saveState();
+            updatePracticeCount();
+            render();
+        }
+
+        function choosePracticeTf(id, k, val) {
+            practiceState.tf[id] = Object.assign({}, practiceState.tf[id], { [k]: val });
+            saveState();
+            updatePracticeCount();
+            render();
+        }
+
+        function choosePracticeSa(id, val) {
+            practiceState.sa[id] = val;
+            saveState();
+            updatePracticeCount();
+            render();
+        }
+
+        function chooseExamMc(part, idx, letter) {
+            const it = examParts[part]?.[idx];
+            if (!it || it.locked) return;
+            it.answer = letter;
+            it.locked = true;
+            updateExamCount();
+            render();
+        }
+
+        function chooseExamTf(idx, k, val) {
+            const it = examParts.tf?.[idx];
+            if (!it || it.locked?.[k]) return;
+            it.answer[k] = val;
+            it.locked[k] = true;
+            updateExamCount();
+            render();
+        }
+
+        function chooseExamSa(idx, val) {
+            const it = examParts.sa?.[idx];
+            if (!it || it.locked) return;
+            it.answer = val;
+            it.locked = true;
+            updateExamCount();
+            render();
+        }
+
+        // Gắn rõ ràng lên window để mọi onclick inline đều chạy ổn định
+        Object.assign(window, {
+            togglePracticeFlip,
+            movePracticeCard,
+            shufflePracticeDeck,
+            choosePracticeMc,
+            choosePracticeTf,
+            choosePracticeSa,
+            chooseExamMc,
+            chooseExamTf,
+            chooseExamSa
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            updatePracticeCount();
+            buildPracticeDeck();
+            render();
+
+            const bind = (id, fn) => {
+                const node = document.getElementById(id);
+                if (node) node.addEventListener('click', fn);
+            };
+
+            bind('start-exam-btn', () => {
+                activeTab = 'exam';
+                buildExam();
+            });
+            bind('practice-tab-btn', () => {
+                activeTab = 'practice';
+                buildPracticeDeck();
+                render();
+            });
+            bind('essay-tab-btn', () => {
+                activeTab = 'essay';
+                render();
+            });
+            bind('e-reroll-btn', buildExam);
+            bind('e-submit-btn', gradeExam);
+            bind('p-reset-btn', () => {
+                practiceState = { mc: {}, tf: {}, sa: {} };
+                localStorage.removeItem(STORAGE_KEY);
+                updatePracticeCount();
+                render();
+            });
+            document.querySelectorAll('.pfilter-btn').forEach(b => {
+                b.addEventListener('click', () => {
+                    pFilter = b.dataset.pfilter;
+                    document.querySelectorAll('.pfilter-btn').forEach(x => {
+                        x.className = x === b
+                            ? 'pfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-emerald-700 shadow-sm'
+                            : 'pfilter-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900';
+                    });
+                    buildPracticeDeck();
+                    render();
+                });
+            });
+        });
+    </script>
+</body>
+</html>
